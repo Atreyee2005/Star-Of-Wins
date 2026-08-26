@@ -1,0 +1,221 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background-image: url("background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    font-family: 'Montserrat', sans-serif;
+    color: white;
+}
+
+
+/* ---------------- NAVIGATION BAR ---------------- */
+
+.navbar {
+    position: fixed;
+    top: -10px;
+    left: 0;
+
+    width: 100%;
+    height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 55px;
+
+    background:transparent;
+
+    z-index: 1000;
+}
+
+
+/* Website name */
+
+
+.logo img{
+    width: 300px;
+}
+
+/* Navigation links */
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+.nav-links a {
+    color: white;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    padding: 9px 17px;
+
+    border-radius: 30px;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+
+    background: rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(8px);
+
+    transition: all 0.3s ease;
+}
+
+.nav-links a:hover {
+    background: rgba(255, 255, 255, 0.20);
+
+    border-color: rgba(255, 255, 255, 0.5);
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 20px rgba(255, 255, 255, 0.15);
+}
+
+
+/* ---------------- LOGIN BOX ---------------- */
+
+.login-box {
+    position: absolute;
+
+    top: 55%;
+    right: 8%;
+
+    transform: translateY(-50%);
+
+    width: 360px;
+
+    padding: 35px;
+
+    background: rgba(255, 255, 255, 0.12);
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+
+    border-radius: 25px;
+
+    backdrop-filter: blur(15px);
+
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+
+    text-align: left;
+}
+
+
+.login-box h2 {
+    margin-bottom: 8px;
+
+    font-size: 32px;
+}
+
+
+.login-box p {
+    margin-bottom: 25px;
+
+    color: rgba(255, 255, 255, 0.75);
+}
+
+
+/* ---------------- INPUTS ---------------- */
+
+.input-field {
+    margin-bottom: 20px;
+}
+
+.input-field label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    font-size: 14px;
+}
+
+.input-field input {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 13px 15px;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    border-radius: 30px 30px 30px 30px;
+
+    background: rgba(0, 0, 0, 0.25);
+
+    color: white;
+
+    outline: none;
+}
+
+.input-group input::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.input-group input:focus {
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+
+/* ---------------- SIGN IN BUTTON ---------------- */
+
+.login-box button {
+    width: 100%;
+
+    padding: 13px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.85);
+
+    color: #111;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.login-box button:hover {
+    background: white;
+
+    transform: translateY(-2px);
+}
+
+
+/* ---------------- LOGIN OPTIONS ---------------- */
+
+.login-options {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-top: 20px;
+}
+
+.login-options a {
+    color: rgba(255, 255, 255, 0.8);
+
+    text-decoration: none;
+
+    font-size: 14px;
+}
+
+.login-options a:hover {
+    color: white;
+}
+
+h1,
+h2,
+h3 {
+    font-family: 'Cormorant Garamond', serif;
+}

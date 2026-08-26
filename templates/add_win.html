@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Your Win - Star of Wins</title>
+
+    <!-- Celestial Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='add_win.css') }}">
+</head>
+<body>
+
+    <div class="add-win-container">
+        <h1>
+            Add Your Win 
+            <svg class="star-icon title-star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+            </svg>
+        </h1>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                <p>{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('add_win') }}" method="POST">
+            
+            <div class="field-group">
+                <label for="title">What did you accomplish?</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    placeholder="e.g. Finished my DSA practice" 
+                    required
+                >
+            </div>
+
+            <div class="field-group">
+                <label for="description">Tell us more</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Tell us about your achievement..." 
+                    rows="4"
+                ></textarea>
+            </div>
+
+            <div class="importance-section">
+                <label class="section-title">How meaningful is this win to you?</label>
+
+                <div class="importance-options">
+                    <label class="radio-option">
+                        <input type="radio" name="importance" value="1">
+                        <span>Little Win</span>
+                        <span class="star-group">
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="importance" value="2">
+                        <span>Big Win</span>
+                        <span class="star-group">
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="importance" value="3">
+                        <span>Major Win</span>
+                        <span class="star-group">
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="importance" value="4" checked>
+                        <span>Milestone</span>
+                        <span class="star-group">
+                            <svg class="star-icon large-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/></svg>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit">
+                Add Win 
+                <svg class="star-icon btn-star" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                </svg>
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('home') }}" class="back-link">← Back to Home</a>
+    </div>
+
+</body>
+</html>

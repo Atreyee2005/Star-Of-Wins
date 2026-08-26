@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Star of Wins - Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='home.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
+    <header class="navbar">
+
+        <a href="/" class="logo-link">
+
+            <img
+                src="{{ url_for('static', filename='logo.png') }}"
+                alt="Star of Wins"
+                class="logo-img"
+            >
+
+        </a>
+
+
+        <nav class="nav-links">
+
+            <a
+                href="{{ url_for('home') }}"
+                class="active"
+            >
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('add_win') }}">
+                Add Win
+            </a>
+
+        </nav>
+
+
+        <div class="user-actions">
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="btn-secondary"
+            >
+                Logout
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         HERO / CONSTELLATION
+    ========================== -->
+
+    <section class="hero">
+
+
+        <!-- LEFT PANEL -->
+
+        <div class="hero-content">
+
+            <div class="status-badge">
+
+                <span class="status-dot"></span>
+
+                Your Universe is Active
+
+            </div>
+
+
+            <h1 class="hero-title">
+
+                EVERY WIN.<br>
+                EVERY STAR.<br>
+
+                <span>YOUR STORY.</span>
+
+            </h1>
+
+
+            <p class="hero-desc">
+
+                Every achievement you record becomes a star.
+                Connect your wins and create a constellation
+                that represents your journey.
+
+            </p>
+
+
+            <div class="cta-group">
+
+                <a
+                    href="{{ url_for('add_win') }}"
+                    class="btn-primary"
+                >
+                    + Add New Win
+                </a>
+
+
+                <button
+                    id="connect-mode-btn"
+                    class="btn-secondary"
+                    type="button"
+                    onclick="toggleConnectMode()"
+                >
+                    🔗 Connect Stars
+                </button>
+
+            </div>
+
+
+            <div
+                class="connection-status"
+                id="connection-status"
+                style="
+                    margin-top: 8px;
+                    color: var(--muted);
+                    font-size: 0.75rem;
+                "
+            ></div>
+
+        </div>
+
+
+
+        <!-- =========================
+             CENTER PANEL
+             STAR CANVAS
+        ========================== -->
+
+        <div
+            class="planet-display"
+            id="constellation-container"
+        >
+
+
+            <!-- SVG CONNECTION LAYER -->
+
+            <svg
+                id="connection-layer"
+                width="100%"
+                height="100%"
+                aria-hidden="true"
+            >
+
+                {% for conn in connections %}
+
+                    <line
+                        id="line-{{ conn[0] }}-{{ conn[1] }}"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="0"
+                        data-from="{{ conn[0] }}"
+                        data-to="{{ conn[1] }}"
+                    ></line>
+
+                {% endfor %}
+
+            </svg>
+
+
+
+            <!-- =========================
+                 EMPTY STATE
+            ========================== -->
+
+            {% if not wins %}
+
+                <div class="empty-message">
+
+                    <div class="empty-star">
+                        ✨
+                    </div>
+
+
+                    <h3>
+                        Your Sky is Dark
+                    </h3>
+
+
+                    <p>
+                        You haven't added any achievements yet.
+                        Add your first win to light up your universe!
+                    </p>
+
+
+                    <a href="{{ url_for('add_win') }}">
+                        + Create First Star
+                    </a>
+
+                </div>
+
+            {% else %}
+
+
+
+                <!-- =========================
+                     STARS
+                ========================== -->
+
+                {% for win in wins %}
+
+                    <div
+                        class="star-wrapper importance-{{ win[5] or 1 }}"
+                        id="star-{{ win[0] }}"
+                        data-win-id="{{ win[0] }}"
+                        style="
+                            left: {{ 12 + ((loop.index0 % 4) * 25) }}%;
+                            top: {{ 20 + ((loop.index0 % 3) * 30) }}%;
+                        "
+                    >
+
+
+                        <div class="star">
+                            ✦
+                        </div>
+
+
+
+                        <!-- STAR INFORMATION -->
+
+                        <div class="star-info">
+
+                            <div class="star-info-top">
+
+                                <span>
+                                    Achievement
+                                </span>
+
+                                <span class="importance-badge">
+                                    Level {{ win[5] or 1 }}
+                                </span>
+
+                            </div>
+
+
+                            <h3>
+                                {{ win[2] }}
+                            </h3>
+
+
+                            {% if win[3] %}
+
+                                <p>
+                                    {{ win[3] }}
+                                </p>
+
+                            {% endif %}
+
+
+                            <small>
+
+                                {{
+                                    win[4].strftime('%b %d, %Y')
+                                    if win[4]
+                                    else ''
+                                }}
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        </div>
+
+
+
+        <!-- =========================
+             RIGHT PANEL
+             STATS
+        ========================== -->
+
+        <aside class="sidebar-stats">
+
+
+            <div class="stat-item">
+
+                <span class="stat-icon">
+                    ⭐
+                </span>
+
+                <span class="stat-value">
+                    {{ wins|length }}
+                </span>
+
+                <span class="stat-label">
+                    Total Wins
+                </span>
+
+            </div>
+
+
+            <div class="stat-divider"></div>
+
+
+            <div class="stat-item">
+
+                <span class="stat-icon">
+                    ✦
+                </span>
+
+                <span class="stat-value">
+                    {{ connections|length }}
+                </span>
+
+                <span class="stat-label">
+                    Connections
+                </span>
+
+            </div>
+
+
+            <div class="stat-divider"></div>
+
+
+            <div class="stat-item">
+
+                <span class="stat-icon">
+                    🌊
+                </span>
+
+                <span class="stat-value">
+                    {{ wins|length }}
+                </span>
+
+                <span class="stat-label">
+                    Stars in Sky
+                </span>
+
+            </div>
+
+        </aside>
+
+    </section>
+
+
+
+    <!-- =========================
+         RECENT WINS
+    ========================== -->
+
+    <section>
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-eyebrow">
+                    YOUR JOURNEY
+                </span>
+
+                <h2>
+                    Recent Wins
+                </h2>
+
+            </div>
+
+        </div>
+
+
+
+        <div
+            class="cards-grid"
+            style="margin-top: 16px;"
+        >
+
+
+            {% if not wins %}
+
+
+                <!-- EMPTY CARD -->
+
+                <div class="card empty-card">
+
+                    <div class="card-body">
+
+                        <h4>
+                            No achievements logged yet
+                        </h4>
+
+                        <p class="win-desc">
+                            Click below to record your progress.
+                        </p>
+
+                    </div>
+
+
+                    <a
+                        href="{{ url_for('add_win') }}"
+                        class="card-add-link"
+                    >
+                        + Add Your First Win
+                    </a>
+
+                </div>
+
+
+            {% else %}
+
+
+
+                <!-- =========================
+                     RECENT WIN CARDS
+                ========================== -->
+
+                {% for win in wins[:4] %}
+
+                    <div
+                        class="card"
+                        id="card-{{ win[0] }}"
+                    >
+
+
+                        <!-- CARD HEADER -->
+
+                        <div class="card-header">
+
+                            <span>
+
+                                {{
+                                    win[4].strftime('%b %d, %Y')
+                                    if win[4]
+                                    else 'Recent'
+                                }}
+
+                            </span>
+
+
+                            <div class="card-actions">
+
+                                <span class="badge">
+                                    Level {{ win[5] or 1 }}
+                                </span>
+
+
+                                <!-- THREE DOTS -->
+
+                                <button
+                                    type="button"
+                                    class="card-menu-btn"
+                                    onclick="toggleCardMenu(event, '{{ win[0] }}')"
+                                    aria-label="More options"
+                                >
+                                    ⋮
+                                </button>
+
+
+                                <!-- MENU -->
+
+                                <div
+                                    class="card-menu"
+                                    id="menu-{{ win[0] }}"
+                                >
+
+                                    <button
+                                        type="button"
+                                        class="delete-option"
+                                        onclick="deleteWin(event, '{{ win[0] }}')"
+                                    >
+                                        🗑 Delete
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- CARD BODY -->
+
+                        <div class="card-body">
+
+                            <h4>
+                                {{ win[2] }}
+                            </h4>
+
+
+                            {% if win[3] %}
+
+                                <p class="win-desc">
+                                    {{ win[3]|truncate(80) }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+
+
+                        <!-- CARD FOOTER -->
+
+                        <div class="card-footer">
+
+                            <span class="subtext">
+                                Star #{{ win[0] }}
+                            </span>
+
+
+                            <span class="card-star">
+                                ⭐
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+     DRAGGING + CONNECTIONS + DELETE + SVG LINES
+===================================================== -->
+
+<script>
+
+
+    /* ==========================================
+       ELEMENTS
+    ========================================== */
+
+    const container =
+        document.getElementById(
+            'constellation-container'
+        );
+
+
+    const stars =
+        document.querySelectorAll(
+            '.star-wrapper'
+        );
+
+
+    const connectBtn =
+        document.getElementById(
+            'connect-mode-btn'
+        );
+
+
+    const statusText =
+        document.getElementById(
+            'connection-status'
+        );
+
+
+
+    /* ==========================================
+       STATE
+    ========================================== */
+
+    let isConnectMode = false;
+
+    let selectedStarForConnection = null;
+
+
+
+    /* ==========================================
+       CARD THREE-DOT MENU
+    ========================================== */
+
+    function toggleCardMenu(event, winId) {
+
+        event.stopPropagation();
+
+
+        const currentMenu =
+            document.getElementById(
+                `menu-${winId}`
+            );
+
+
+        document
+            .querySelectorAll('.card-menu')
+            .forEach(menu => {
+
+                if (menu !== currentMenu) {
+                    menu.classList.remove('show');
+                }
+
+            });
+
+
+        currentMenu.classList.toggle('show');
+
+    }
+
+
+
+    /* ==========================================
+       CLOSE MENU WHEN CLICKING OUTSIDE
+    ========================================== */
+
+    document.addEventListener(
+        'click',
+        function () {
+
+            document
+                .querySelectorAll('.card-menu')
+                .forEach(menu => {
+
+                    menu.classList.remove('show');
+
+                });
+
+        }
+    );
+
+
+
+    /* ==========================================
+       DELETE WIN
+    ========================================== */
+
+    function deleteWin(event, winId) {
+
+        event.stopPropagation();
+
+
+        const confirmed =
+            confirm(
+                'Delete this achievement?\n\nThis will also remove its star and any connections attached to it.'
+            );
+
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        fetch(
+            '/delete-win',
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type':
+                        'application/json'
+                },
+
+                body: JSON.stringify({
+                    win_id: winId
+                })
+            }
+        )
+
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'Delete request failed'
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+
+        .then(data => {
+
+            if (data.success) {
+
+                /*
+                 * Remove the card immediately.
+                 */
+
+                const card =
+                    document.getElementById(
+                        `card-${winId}`
+                    );
+
+
+                if (card) {
+                    card.remove();
+                }
+
+
+                /*
+                 * Remove the corresponding star.
+                 */
+
+                const star =
+                    document.getElementById(
+                        `star-${winId}`
+                    );
+
+
+                if (star) {
+                    star.remove();
+                }
+
+
+                /*
+                 * Remove every connection
+                 * attached to this star.
+                 */
+
+                document
+                    .querySelectorAll(
+                        '#connection-layer line'
+                    )
+                    .forEach(line => {
+
+                        const from =
+                            line.getAttribute(
+                                'data-from'
+                            );
+
+                        const to =
+                            line.getAttribute(
+                                'data-to'
+                            );
+
+
+                        if (
+                            from === String(winId) ||
+                            to === String(winId)
+                        ) {
+
+                            line.remove();
+
+                        }
+
+                    });
+
+
+                /*
+                 * Refresh the page.
+                 *
+                 * This keeps the counters,
+                 * cards and database state
+                 * perfectly synchronized.
+                 */
+
+                setTimeout(
+                    () => {
+                        window.location.reload();
+                    },
+                    150
+                );
+
+            }
+
+            else {
+
+                alert(
+                    data.message ||
+                    'Could not delete the achievement.'
+                );
+
+            }
+
+        })
+
+
+        .catch(error => {
+
+            console.error(
+                'Error deleting achievement:',
+                error
+            );
+
+
+            alert(
+                'Something went wrong while deleting the achievement.'
+            );
+
+        });
+
+    }
+
+
+
+    /* ==========================================
+       UPDATE CONNECTION LINES
+    ========================================== */
+
+    function updateLines() {
+
+        if (!container) {
+            return;
+        }
+
+
+        const lines =
+            document.querySelectorAll(
+                '#connection-layer line'
+            );
+
+
+        const containerRect =
+            container.getBoundingClientRect();
+
+
+        lines.forEach(line => {
+
+
+            const fromId =
+                line.getAttribute(
+                    'data-from'
+                );
+
+
+            const toId =
+                line.getAttribute(
+                    'data-to'
+                );
+
+
+            const fromElem =
+                document.getElementById(
+                    `star-${fromId}`
+                );
+
+
+            const toElem =
+                document.getElementById(
+                    `star-${toId}`
+                );
+
+
+            if (!fromElem || !toElem) {
+                return;
+            }
+
+
+            const fromRect =
+                fromElem.getBoundingClientRect();
+
+
+            const toRect =
+                toElem.getBoundingClientRect();
+
+
+            const x1 =
+                (
+                    fromRect.left +
+                    fromRect.width / 2
+                )
+                -
+                containerRect.left;
+
+
+            const y1 =
+                (
+                    fromRect.top +
+                    fromRect.height / 2
+                )
+                -
+                containerRect.top;
+
+
+            const x2 =
+                (
+                    toRect.left +
+                    toRect.width / 2
+                )
+                -
+                containerRect.left;
+
+
+            const y2 =
+                (
+                    toRect.top +
+                    toRect.height / 2
+                )
+                -
+                containerRect.top;
+
+
+            line.setAttribute(
+                'x1',
+                x1
+            );
+
+
+            line.setAttribute(
+                'y1',
+                y1
+            );
+
+
+            line.setAttribute(
+                'x2',
+                x2
+            );
+
+
+            line.setAttribute(
+                'y2',
+                y2
+            );
+
+        });
+
+    }
+
+
+
+    /* ==========================================
+       INITIAL LINE POSITION
+    ========================================== */
+
+    window.addEventListener(
+        'load',
+        updateLines
+    );
+
+
+    window.addEventListener(
+        'resize',
+        updateLines
+    );
+
+
+
+    /* ==========================================
+       TOGGLE CONNECT MODE
+    ========================================== */
+
+    function toggleConnectMode() {
+
+        isConnectMode =
+            !isConnectMode;
+
+
+        if (isConnectMode) {
+
+            connectBtn.classList.add(
+                'active'
+            );
+
+
+            connectBtn.innerText =
+                '⚡ Connecting...';
+
+
+            statusText.innerText =
+                'Click the first star to start connecting...';
+
+        }
+
+
+        else {
+
+            connectBtn.classList.remove(
+                'active'
+            );
+
+
+            connectBtn.innerText =
+                '🔗 Connect Stars';
+
+
+            statusText.innerText =
+                '';
+
+
+            if (
+                selectedStarForConnection
+            ) {
+
+                selectedStarForConnection
+                    .classList
+                    .remove(
+                        'selected-star'
+                    );
+
+
+                selectedStarForConnection =
+                    null;
+
+            }
+
+        }
+
+    }
+
+
+
+    /* ==========================================
+       STAR INTERACTION
+    ========================================== */
+
+    stars.forEach(star => {
+
+
+        let isDragging = false;
+
+
+
+        /* ======================================
+           POINTER DOWN
+        ====================================== */
+
+        star.addEventListener(
+            'pointerdown',
+            (e) => {
+
+
+                if (isConnectMode) {
+                    return;
+                }
+
+
+                isDragging = true;
+
+
+                star.classList.add(
+                    'is-dragging'
+                );
+
+
+                star.setPointerCapture(
+                    e.pointerId
+                );
+
+            }
+        );
+
+
+
+        /* ======================================
+           POINTER MOVE
+        ====================================== */
+
+        star.addEventListener(
+            'pointermove',
+            (e) => {
+
+
+                if (!isDragging) {
+                    return;
+                }
+
+
+                const rect =
+                    container.getBoundingClientRect();
+
+
+                let x =
+                    (
+                        (e.clientX - rect.left)
+                        /
+                        rect.width
+                    )
+                    * 100;
+
+
+                let y =
+                    (
+                        (e.clientY - rect.top)
+                        /
+                        rect.height
+                    )
+                    * 100;
+
+
+                x =
+                    Math.max(
+                        4,
+                        Math.min(96, x)
+                    );
+
+
+                y =
+                    Math.max(
+                        4,
+                        Math.min(96, y)
+                    );
+
+
+                star.style.left =
+                    `${x}%`;
+
+
+                star.style.top =
+                    `${y}%`;
+
+
+                updateLines();
+
+            }
+        );
+
+
+
+        /* ======================================
+           POINTER UP
+        ====================================== */
+
+        star.addEventListener(
+            'pointerup',
+            (e) => {
+
+
+                if (!isDragging) {
+                    return;
+                }
+
+
+                isDragging = false;
+
+
+                star.classList.remove(
+                    'is-dragging'
+                );
+
+
+                const winId =
+                    star.getAttribute(
+                        'data-win-id'
+                    );
+
+
+                const xPos =
+                    parseFloat(
+                        star.style.left
+                    );
+
+
+                const yPos =
+                    parseFloat(
+                        star.style.top
+                    );
+
+
+                fetch(
+                    '/save-star-position',
+                    {
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            win_id: winId,
+                            x_position: xPos,
+                            y_position: yPos
+                        })
+                    }
+                )
+
+                .catch(error => {
+
+                    console.error(
+                        'Error saving star position:',
+                        error
+                    );
+
+                });
+
+            }
+        );
+
+
+
+        /* ======================================
+           STAR CLICK
+        ====================================== */
+
+        star.addEventListener(
+            'click',
+            (e) => {
+
+
+                if (!isConnectMode) {
+                    return;
+                }
+
+
+
+                /* FIRST STAR */
+
+                if (
+                    !selectedStarForConnection
+                ) {
+
+                    selectedStarForConnection =
+                        star;
+
+
+                    star.classList.add(
+                        'selected-star'
+                    );
+
+
+                    statusText.innerText =
+                        'Now click a second star to complete connection...';
+
+
+                    return;
+
+                }
+
+
+
+                /* SAME STAR */
+
+                if (
+                    selectedStarForConnection ===
+                    star
+                ) {
+
+                    star.classList.remove(
+                        'selected-star'
+                    );
+
+
+                    selectedStarForConnection =
+                        null;
+
+
+                    statusText.innerText =
+                        'Click the first star to start connecting...';
+
+
+                    return;
+
+                }
+
+
+
+                /* SECOND STAR */
+
+                const fromId =
+                    selectedStarForConnection
+                        .getAttribute(
+                            'data-win-id'
+                        );
+
+
+                const toId =
+                    star.getAttribute(
+                        'data-win-id'
+                    );
+
+
+
+                fetch(
+                    '/save-connection',
+                    {
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            from_win: fromId,
+                            to_win: toId
+                        })
+                    }
+                )
+
+
+                .then(res => {
+
+                    if (!res.ok) {
+
+                        throw new Error(
+                            'Connection request failed'
+                        );
+
+                    }
+
+
+                    return res.json();
+
+                })
+
+
+                .then(data => {
+
+
+                    if (data.success) {
+
+
+                        const svg =
+                            document.getElementById(
+                                'connection-layer'
+                            );
+
+
+                        const newLine =
+                            document.createElementNS(
+                                'http://www.w3.org/2000/svg',
+                                'line'
+                            );
+
+
+                        newLine.setAttribute(
+                            'id',
+                            `line-${fromId}-${toId}`
+                        );
+
+
+                        newLine.setAttribute(
+                            'data-from',
+                            fromId
+                        );
+
+
+                        newLine.setAttribute(
+                            'data-to',
+                            toId
+                        );
+
+
+                        newLine.setAttribute(
+                            'x1',
+                            '0'
+                        );
+
+
+                        newLine.setAttribute(
+                            'y1',
+                            '0'
+                        );
+
+
+                        newLine.setAttribute(
+                            'x2',
+                            '0'
+                        );
+
+
+                        newLine.setAttribute(
+                            'y2',
+                            '0'
+                        );
+
+
+                        svg.appendChild(
+                            newLine
+                        );
+
+
+                        updateLines();
+
+
+                        selectedStarForConnection
+                            .classList
+                            .remove(
+                                'selected-star'
+                            );
+
+
+                        selectedStarForConnection =
+                            null;
+
+
+                        statusText.innerText =
+                            'Connection created! Click another star to start a new connection.';
+
+                    }
+
+
+                    else {
+
+                        statusText.innerText =
+                            data.message ||
+                            'Could not create connection.';
+
+                    }
+
+                })
+
+
+                .catch(error => {
+
+                    console.error(
+                        'Error creating connection:',
+                        error
+                    );
+
+
+                    statusText.innerText =
+                        'Something went wrong while connecting the stars.';
+
+                });
+
+            }
+        );
+
+    });
+
+
+
+    /* ==========================================
+       FINAL LINE UPDATE
+    ========================================== */
+
+    setTimeout(
+        updateLines,
+        100
+    );
+
+</script>
+
+</body>
+</html>
